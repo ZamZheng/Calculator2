@@ -1,0 +1,301 @@
+const STEPS = {
+  settlementPath: {
+    key: "settlementPath",
+    title: "结算路径",
+    subtitle: "请选择本次治疗的医保结算路径",
+    description: "已内置：重庆、二级医院、项目价格规则",
+    stepNumber: 1,
+    totalSteps: 5,
+    icon: "▣",
+    stateKey: "settlementPath",
+    type: "choice",
+    options: [
+      {
+        value: "inpatient",
+        label: "住院放疗",
+        description: "按住院医保规则测算，适合住院治疗患者",
+        icon: "🏥",
+      },
+      {
+        value: "special",
+        label: "肿瘤门特报销",
+        description: "按恶性肿瘤门诊特殊疾病路径测算",
+        icon: "🛡",
+      },
+    ],
+    hint: "系统将根据结算路径自动匹配后续可选项",
+  },
+  insuranceType: {
+    key: "insuranceType",
+    title: "医保类型",
+    subtitle: "请选择患者医保类型",
+    description: "不同医保类型将影响报销比例和年度额度",
+    stepNumber: 2,
+    totalSteps: 5,
+    icon: "▤",
+    stateKey: "insuranceType",
+    type: "choice",
+    options: [
+      {
+        value: "employee",
+        label: "职工医保",
+        description: "适用于职工在职、退休及个人身份参保",
+        icon: "👷",
+      },
+      {
+        value: "resident",
+        label: "居民医保",
+        description: "适用于居民一档、二档及未成年人",
+        icon: "🏠",
+      },
+      {
+        value: "student",
+        label: "大学生医保",
+        description: "适用于重庆大学生参保群体",
+        icon: "🎓",
+      },
+    ],
+    hint: "若为异地医保或自费患者，建议人工评估",
+  },
+  employeeTier: {
+    key: "employeeTier",
+    title: "职工医保档次",
+    subtitle: "请选择职工医保档次",
+    description: "用于区分一档 / 二档路径",
+    stepNumber: 3,
+    totalSteps: 5,
+    icon: "▤",
+    stateKey: "employeeTier",
+    type: "choice",
+    options: [
+      {
+        value: "tier1",
+        label: "职工一档",
+        description: "用于个人身份参保一档等情形",
+        icon: "▰",
+      },
+      {
+        value: "tier2",
+        label: "职工二档",
+        description: "用于个人身份参保二档等情形",
+        icon: "▰",
+      },
+    ],
+    hint: "当前流程图中职工一档 / 二档暂未改变计算参数",
+  },
+  residentTier: {
+    key: "residentTier",
+    title: "居民医保档次",
+    subtitle: "请选择居民医保档次",
+    description: "一档与二档会影响报销比例和年度限额",
+    stepNumber: 3,
+    totalSteps: 5,
+    icon: "◆",
+    stateKey: "residentTier",
+    type: "choice",
+    options: [
+      {
+        value: "tier1",
+        label: "居民一档",
+        description: "基础保障档次",
+        icon: "🧍",
+      },
+      {
+        value: "tier2",
+        label: "居民二档",
+        description: "较高保障档次",
+        icon: "⭐",
+      },
+    ],
+    hint: "系统将在下一步确认成年 / 未成年身份",
+  },
+  studentTier: {
+    key: "studentTier",
+    title: "大学生医保档次",
+    subtitle: "请选择大学生医保档次",
+    description: "大学生医保通常按一档 / 二档区分",
+    stepNumber: 3,
+    totalSteps: 5,
+    icon: "🎓",
+    stateKey: "studentTier",
+    type: "choice",
+    options: [
+      {
+        value: "tier1",
+        label: "大学生一档",
+        description: "按大学生一档待遇测算",
+        icon: "🛡",
+      },
+      {
+        value: "tier2",
+        label: "大学生二档",
+        description: "按大学生二档待遇测算",
+        icon: "🛡",
+      },
+    ],
+    hint: "门诊特病与住院路径将沿用第 1 步所选结算方式",
+  },
+  employmentStatus: {
+    key: "employmentStatus",
+    title: "在职情况",
+    subtitle: "请选择患者在职状态",
+    description: "在职与退休将影响报销比例",
+    stepNumber: 4,
+    totalSteps: 5,
+    icon: "▣",
+    stateKey: "employmentStatus",
+    type: "choice",
+    options: [
+      {
+        value: "active",
+        label: "在职",
+        description: "按在职职工医保待遇测算",
+        icon: "💼",
+      },
+      {
+        value: "retired",
+        label: "退休",
+        description: "按退休职工医保待遇测算",
+        icon: "♿",
+      },
+    ],
+    hint: "若医保状态异常、断缴或补缴等待期，请在结果页显示警告",
+  },
+  ageGroup: {
+    key: "ageGroup",
+    title: "年龄身份",
+    subtitle: "请选择患者年龄身份",
+    description: "未成年患者的报销比例通常更高",
+    stepNumber: 4,
+    totalSteps: 5,
+    icon: "▣",
+    stateKey: "ageGroup",
+    type: "choice",
+    options: [
+      {
+        value: "adult",
+        label: "成年",
+        description: "按成人居民医保待遇测算",
+        icon: "👤",
+      },
+      {
+        value: "minor",
+        label: "未成年",
+        description: "按未成年人居民医保待遇测算",
+        icon: "🧒",
+      },
+    ],
+    hint: "如为大学生，请返回上一步选择“大学生医保”",
+  },
+  usedAmount: {
+    key: "usedAmount",
+    title: "已动用医保额度",
+    subtitle: "请输入本年度已动用医保额度",
+    description: "用于估算年度额度影响，可填写整数金额（元）",
+    stepNumber: 5,
+    totalSteps: 5,
+    icon: "▣",
+    stateKey: "usedAmount",
+    type: "amount",
+    quickValues: [0, 5000, 10000, 20000, 30000],
+    hint: "该数值将用于判断统筹额度 / 大病风险提示",
+  },
+  result: {
+    key: "result",
+    title: "预估结果",
+    subtitle: "患者本次治疗预估自付情况",
+    description: "结果仅供参考，最终金额以医保系统实时结算为准",
+    icon: "✓",
+    type: "result",
+  },
+};
+
+const INSURANCE_RULES = {
+  inpatient: {
+    employee: {
+      active: { a: 0.87, s: 440, f2: 47000, b3: 500000, b0: 1 },
+      retired: { a: 0.95, s: 440, f2: 47000, b3: 500000, b0: 1 },
+    },
+    resident: {
+      tier1: {
+        adult: { a: 0.7, s: 300, f2: 80000, b3: 200000, b: 0.6 },
+        minor: { a: 0.75, s: 300, f2: 80000, b3: 200000, b: 0.6 },
+      },
+      tier2: {
+        adult: { a: 0.75, s: 300, f2: 120000, b3: 200000, b: 0.6 },
+        minor: { a: 0.8, s: 300, f2: 120000, b3: 200000, b: 0.6 },
+      },
+    },
+    student: {
+      tier1: { a: 0.7, s: 300, f2: 80000, b3: 200000, b: 0.6 },
+      tier2: { a: 0.75, s: 300, f2: 120000, b3: 200000, b: 0.6 },
+    },
+  },
+  special: {
+    employee: {
+      active: { a1: 0.9, a2: 1, s: 440, f1: 37000, f2: 47000, b3: 500000, b0: 1 },
+      retired: { a1: 0.9, a2: 1, s: 440, f1: 37000, f2: 47000, b3: 500000, b0: 1 },
+    },
+    resident: {
+      tier1: {
+        adult: { a: 0.7, s: 300, f2: 80000, b3: 200000, b: 0.6 },
+        minor: { a: 0.75, s: 300, f2: 100000, b3: 200000, b: 0.6 },
+      },
+      tier2: {
+        adult: { a: 0.75, s: 300, f2: 120000, b3: 200000, b: 0.6 },
+        minor: { a: 0.8, s: 300, f2: 150000, b3: 200000, b: 0.6 },
+      },
+    },
+    student: {
+      tier1: { a: 0.7, s: 300, f2: 80000, b3: 200000, b: 0.6 },
+      tier2: { a: 0.75, s: 300, f2: 120000, b3: 200000, b: 0.6 },
+    },
+  },
+};
+
+const POLICY_CONSTANTS = {
+  seriousIllnessThreshold: 19856,
+};
+
+const TREATMENT_ITEMS = [
+  {
+    key: "breast",
+    name: "乳腺放疗",
+    resultTitle: "乳腺放疗预算结果",
+    icon: "◎",
+    R: 28896.18,
+    Z: 6565,
+  },
+  {
+    key: "normal25",
+    name: "普通25次放疗",
+    resultTitle: "普通25次放疗预算结果",
+    icon: "25",
+    R: 28896.18,
+    Z: 8522.7,
+  },
+  {
+    key: "normal30",
+    name: "普通30次放疗",
+    resultTitle: "普通30次放疗预算结果",
+    icon: "30",
+    R: 34396.18,
+    Z: 10172.7,
+  },
+  {
+    key: "hyperarc",
+    name: "Hyperarc",
+    resultTitle: "Hyperarc预算结果",
+    icon: "⌖",
+    R: 14997.18,
+    Z: 676.6,
+  },
+  {
+    key: "sbrt",
+    name: "SBRT",
+    resultTitle: "SBRT预算结果",
+    icon: "✣",
+    R: 14997.18,
+    Z: 1933.9,
+  },
+];
