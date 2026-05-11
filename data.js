@@ -264,7 +264,7 @@ const TREATMENT_ITEMS = [
     resultTitle: "乳腺放疗预算结果",
     icon: "◎",
     R: 28896.18,
-    Z: 6565,
+    Z: 6862.92,
   },
   {
     key: "normal25",
@@ -272,7 +272,7 @@ const TREATMENT_ITEMS = [
     resultTitle: "普通25次放疗预算结果",
     icon: "25",
     R: 28896.18,
-    Z: 8522.7,
+    Z: 8820.62,
   },
   {
     key: "normal30",
@@ -280,7 +280,7 @@ const TREATMENT_ITEMS = [
     resultTitle: "普通30次放疗预算结果",
     icon: "30",
     R: 34396.18,
-    Z: 10172.7,
+    Z: 10470.62,
   },
   {
     key: "hyperarc",
@@ -288,7 +288,7 @@ const TREATMENT_ITEMS = [
     resultTitle: "Hyperarc预算结果",
     icon: "⌖",
     R: 14997.18,
-    Z: 676.6,
+    Z: 4357.72,
   },
   {
     key: "sbrt",
@@ -296,6 +296,6 @@ const TREATMENT_ITEMS = [
     resultTitle: "SBRT预算结果",
     icon: "✣",
     R: 14997.18,
-    Z: 1933.9,
+    Z: 5615.02,
   },
 ];
